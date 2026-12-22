@@ -19,6 +19,8 @@
             "includelist": [
                 "root"
             ]
-        }
+        },
+        "cnvalias": "include",
+        "uemoji": "include"
     }
 }
