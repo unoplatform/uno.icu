@@ -1,6 +1,6 @@
 # Uno.icu
 
-ICU ([International Components for Unicode](https://icu.unicode.org/)) builds used by Uno Platform's text layout for bidirectional text and line, word and character breaking (`ubidi_*`, `ubrk_*`).
+ICU ([International Components for Unicode](https://icu.unicode.org/)) builds used by Uno Platform's text layout for bidirectional text and line and word breaking (`ubidi_*`, `ubrk_*`).
 
 | Package | Contents |
 |---|---|
@@ -11,15 +11,15 @@ ICU ([International Components for Unicode](https://icu.unicode.org/)) builds us
 
 ## ICU data
 
-The data is filtered (`src/cldr_data/filters.json`), then the locale tree and converter aliases the ICU build tools need are removed, leaving what text layout uses: the break iterator rules and dictionaries, the emoji and layout properties. The WebAssembly, macOS and Windows packages embed it in the app head.
+The data is filtered (`src/cldr_data/filters.json`) down to what text layout reads: the line and word break rules for the root locale, and the dictionaries of the scripts that need one. The two files the ICU build tools need on top (`cnvalias`, `uemoji`) are removed from the `.dat` files after the build. The WebAssembly, macOS and Windows packages embed the data in the app head; the iOS and tvOS static libraries contain it.
 
 | File | Contents |
 |---|---|
-| `icudt.dat` | All of the filtered data (embedded by default) |
-| `icudt.core.dat` | Everything but the break iterator dictionaries |
+| `icudt.dat` | Rules and dictionaries (embedded by default) |
+| `icudt.core.dat` | Only the rules |
 | `icudt.dictionaries.dat` | Only the dictionaries |
 
-The dictionaries are most of the data: they hold the words of Chinese, Japanese, Thai, Lao, Khmer and Burmese, which are written without spaces between words. An app that doesn't display those languages can leave them out:
+The dictionaries are most of the data: they hold the words of Thai, Lao, Khmer and Burmese, which are written without spaces between words. An app that doesn't display those languages can leave them out:
 
 ```xml
 <PropertyGroup>
@@ -27,7 +27,9 @@ The dictionaries are most of the data: they hold the words of Chinese, Japanese,
 </PropertyGroup>
 ```
 
-Line breaking then still follows the Unicode rules for every script. Chinese and Japanese lines break as before, but Thai, Lao, Khmer and Burmese lines break at arbitrary characters instead of between words, and word selection in all six languages works per character.
+Line breaking then still follows the Unicode rules for every script, but Thai, Lao, Khmer and Burmese lines only break at spaces and punctuation instead of between words, and a run of such text counts as one word for selection.
+
+Chinese and Japanese don't use a dictionary in either mode: lines break between characters, per the Unicode rules.
 
 ## Building
 
